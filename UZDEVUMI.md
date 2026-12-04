@@ -2,64 +2,76 @@
 
 Pēdējais atjauninājums: 2026-12-04
 
-Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
+Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 
 ## 1. Projekta sākums un vide
 
-- [x] Izveidots GitHub repozitorijs `ViestursD/add4ai`.
-- [x] Fiksēta Mac mini kā primārā Git izstrādes vide.
-- [x] Fiksēts Cloudflare kā runtime un infrastruktūras pakalpojums.
-- [x] Fiksēts `dev.bisam.lv` kā iekšējais projekta/testētāju ieejas punkts.
-- [ ] Pārbaudīt/izveidot Mac mini primāro checkout uz atbilstoša ārējā SSD ceļa.
-- [ ] Izveidot lokālo `.gitignore`, `package.json`, testu karkasu un Worker lokālo izpildi.
-- [ ] Izveidot minimālu frontend un Worker health endpoint.
-- [ ] Pievienot CI testus GitHub.
+- [x] Izveidots GitHub repozitorijs ViestursD/add4ai.
+- [x] Mac mini ir primārā Git izstrādes vide.
+- [x] Add4AI checkout atrodas /Volumes/Extreme SSD/20_Add4AI/add4ai.
+- [x] Apstiprināta kopējā ārējā SSD projektu mapju struktūra: 10_Add4Video, 20_Add4AI, 30_BISAM.
+- [x] Cloudflare noteikts kā runtime/infrastruktūras pakalpojums.
+- [x] Izveidots package.json, .gitignore, Wrangler konfigurācija un lokālais testu karkass.
+- [x] Izveidots Worker health endpoint un statiskā publiskā sākumlapa.
+- [x] Pievienots GitHub Actions CI.
+- [x] Lokālie testi, typecheck un Wrangler dry-run izpildīti sekmīgi.
+- [x] GitHub Actions CI pārbaude izpildīta sekmīgi.
 
-## 2. Pirmā dzīvo produkta versija (MVP)
+## 2. Autentifikācija un tenant pamats — pašreizējā prioritāte
 
-- [ ] Publiskā Add4AI produkta sākumlapa un pieteikšanās.
-- [ ] Lietotāja reģistrācija, e-pasta verifikācija un sesija.
-- [ ] Tenant/organization izveide.
+- [x] Izvērtēts Better Auth kā Add4AI autentifikācijas sākuma risinājums.
+- [x] Dokumentēts autentifikācijas un tenant modelis (docs/auth-and-tenancy.md).
+- [ ] Fiksēt Better Auth versiju un pārbaudīt Worker/D1 saderību ar minimālu prototipu.
+- [ ] Izveidot lokālo D1 konfigurāciju un auth migrācijas.
+- [ ] Ieviest reģistrāciju, e-pasta verifikāciju, pieteikšanos un izrakstīšanos.
+- [ ] Izvēlēties un pieslēgt e-pasta piegādes servisu.
+- [ ] Ieviest tenant un tenant_members modeli.
+- [ ] Ieviest servera puses membership/role autorizāciju.
+- [ ] Pievienot cross-tenant read/write/delete negatīvos testus.
+
+## 3. Pirmā dzīvo produkta versija (MVP)
+
+- [ ] Publiskā Add4AI sākumlapa ar reģistrācijas/pieteikšanās plūsmu.
+- [ ] Organizācijas/Workspace izveide.
 - [ ] Owner un member lomas.
 - [ ] Viena AI čata darba vide.
-- [ ] Pirmais AI provider adapteris.
+- [ ] Pirmais AI provider adapteris (OpenAI-compatible).
 - [ ] BYOK API atslēgas droša ievade, šifrēšana un rotācija.
 - [ ] Sarunu un ziņojumu saglabāšana.
-- [ ] Minimāla patēriņa uzskaite un rate limits.
-- [ ] Konta/organizācijas dzēšanas un datu eksporta pamats.
+- [ ] Pamata patēriņa uzskaite un rate limits.
+- [ ] Organizācijas pārvaldība un dzēšanas/eksporta pamats.
 
-## 3. dev.bisam.lv testētāju plūsma
+## 4. dev.bisam.lv testētāju plūsma
 
 - [ ] Reģistrēt Add4AI kā atsevišķu projektu esošajā BISAM Dev projektu reģistrā.
-- [ ] Pievienot GitHub repo `ViestursD/add4ai` un atbilstošu branch.
-- [ ] Pārbaudīt esošo e-pastu uzaicināšanas funkcionalitāti un tās faktiskās tiesības; neuzskatīt to par automātiski drošu visam Dev panelim.
+- [ ] Pievienot GitHub repo ViestursD/add4ai un atbilstošu branch.
+- [ ] Pārbaudīt esošo e-pastu uzaicināšanas funkcionalitāti un tās faktiskās tiesības.
 - [ ] Izveidot Add4AI testa vidi ar atsevišķiem datiem un provider test atslēgām.
-- [ ] Nodrošināt kolēģiem tikai Add4AI testētāja piekļuvi; bez GitHub/Codex/Secrets un citu BISAM projektu pārvaldības tiesībām.
-- [ ] Pārbaudīt testētāju piekļuves atsaukšanu un auditu.
+- [ ] Nodrošināt kolēģiem tikai Add4AI testētāja piekļuvi.
+- [ ] Pārbaudīt piekļuves atsaukšanu un auditu.
 
-## 4. Tenants un datu izolācija
+## 5. Tenants un datu izolācija
 
-- [ ] Izveidot minimālo tenant/org datu modeli.
-- [ ] Servera pusē atrisināt tenant no autentificētas sesijas/membership, nevis uzticēties klienta tenant ID.
-- [ ] Pievienot cross-tenant read/write denial testus.
-- [ ] Sākotnēji izmantot shared D1 ar obligātu tenant scope.
+- [x] Definēts shared D1 un obligāts server-side tenant scope kā MVP sākuma modelis.
+- [x] Dokumentēta dedicated D1 un dedicated compute atšķirība.
+- [ ] Izveidot tenant datu modeli un izolācijas testus.
 - [ ] Sagatavot tenant resource registry un provisioning job modeli.
-- [ ] Izvērtēt dedicated D1 kā maksas plāna resursu, izmantojot aktuālās Cloudflare iespējas un ierobežojumus.
-- [ ] Pievienot R2 failu tenant-scope un dzēšanas/retention politiku.
-- [ ] Tikai pēc izmaksu un prasību izvērtējuma projektēt dedicated compute/VM tier.
+- [ ] Izvērtēt dedicated D1 piekļuves/binding/sharding modeli pirms maksas plāna.
+- [ ] Pievienot R2 failu tenant-scope, kad failu glabāšana būs MVP prasība.
+- [ ] Projektēt dedicated compute tikai pēc izmaksu un prasību izvērtējuma.
 
-## 5. Add4 ekosistēma
+## 6. Add4 ekosistēma
 
-- [ ] Auditēt Add4Video autentifikācijas un Better Auth JWT/JWKS līgumu.
+- [ ] Auditēt Add4Video autentifikācijas un Better Auth līgumu.
 - [ ] Pārbaudīt Add4Live un Add4Mail identitātes/billing risinājumus.
-- [ ] Definēt kopīga Add4 Identity/SSO issuer, audience, session revoke un account-linking līgumu.
+- [ ] Definēt kopīga Add4 Identity/SSO līgumu.
 - [ ] Definēt kopīgu produktu abonementu/entitlement API.
 - [ ] Saglabāt Add4AI AI provider usage atsevišķu uzskaiti.
 
-## 6. Pēc MVP
+## 7. Pēc MVP
 
-- [ ] Pievienot Anthropic un Google modeļus.
-- [ ] Pievienot vairākus aģentus un aģentu konfigurāciju.
+- [ ] Pievienot vairākus AI providerus.
+- [ ] Pievienot aģentu konfigurāciju un aģentu būvētāju.
 - [ ] Pievienot dokumentu zināšanu bāzi un RAG.
 - [ ] Pievienot MCP un atlasītus ārējos rīkus.
 - [ ] Pievienot customer DB/API savienojumus.
@@ -69,15 +81,17 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 
 ## Pašreizējais stāvoklis
 
-- GitHub repo ir izveidots un satur sākuma `README.md`, `AGENTS.md`, `plans.md` un šo uzdevumu sarakstu.
-- Produkta kods, Worker, D1/R2, DNS un deploy vēl nav izveidoti.
-- Pirmā prioritāte ir lokāls, testējams MVP karkass un droša testeru piekļuve.
-- Nekādu production Cloudflare resursu vai DNS izmaiņu bez atsevišķa apstiprinājuma.
+- Lokālais Mac mini checkout un GitHub main ir sinhronizēti; turpmākais darbs notiek atsevišķā feature branch.
+- Worker un publiskās lapas karkass ir izveidots.
+- Testi: 3/3 PASS; typecheck PASS; Wrangler dry-run PASS; GitHub Actions CI PASS.
+- Autentifikācija, D1, R2, AI provider un tenant DB vēl nav ieviesti.
+- Nav izveidoti Cloudflare remote resursi, DNS ieraksti vai production deployment.
+- Nākamais darbs: Better Auth + lokālais D1 prototips, pēc tam tenant/membership autorizācija.
 
-## 7. Pirmās arhitektūras piezīmes
+## 8. Arhitektūras lēmumi
 
-- [x] Definēts stateless Worker + frontend + D1 sākuma modelis.
-- [x] Definēts tenant-scope obligātais princips un cross-tenant testu prasība.
-- [x] Dokumentēts atšķīrums starp dedicated D1 un dedicated VM.
-- [ ] Pirms per-customer D1 produkcijas: izvēlēties pārbaudītu dynamic/binding/shard piekļuves modeli un automātisko provisioning.
-- [ ] Pirms Dedicated Compute plāna: izstrādāt Container/VM izolācijas, lifecycle, izmaksu un abuse-control modeli.
+- [x] Stateless Worker + frontend + D1 sākuma modelis.
+- [x] Tenant scope iegūst no autentificētas sesijas un membership.
+- [x] Dedicated D1 neprasa atsevišķu VM.
+- [ ] Pirms per-customer D1 production: izvēlēties pārbaudītu dynamic/binding/shard piekļuves modeli un provisioning.
+- [ ] Pirms dedicated compute: izstrādāt izolācijas, lifecycle, izmaksu un abuse-control modeli.

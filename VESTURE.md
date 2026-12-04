@@ -66,3 +66,22 @@ Izveidot Mac mini primāro checkout `ViestursD/add4ai`, tad lokāli uzbūvēt mi
 - `npm run typecheck`: sākotnēji FAIL, jo scripts atsaucās uz vēl neizveidotu `web/app.js`; jālabo uz esošajiem failiem vai jāpievieno App JS.
 - Worker dry-run vēl nav veikts.
 - Vēl nav D1/R2 bindingu, autentifikācijas, AI provider izsaukumu, DNS vai deploy.
+
+## 2026-12-04 — Karkasa pārbaude un autentifikācijas/tenant projektēšana
+
+### Pārbaude
+- Apstiprināts, ka Add4AI primārais checkout atrodas pareizajā kopējā ārējā SSD struktūrā: /Volumes/Extreme SSD/20_Add4AI/add4ai.
+- Pārbaudīti blakus projektu Git checkout: Add4Video zem 10_Add4Video, BISAM zem 30_BISAM; Add4AI paliek atsevišķs repozitorijs zem 20_Add4AI.
+- Pārbaudīts, ka Add4AI lokālais main pirms jaunā darba bija sinhronizēts ar origin/main.
+- Atjaunots UZDEVUMI.md: sākuma karkasa darbi un CI atzīmēti kā pabeigti; autentifikācija un tenant pamats noteikti kā nākamā prioritāte.
+
+### Arhitektūras izvērtējums
+- Izvērtēts Better Auth kā Add4AI autentifikācijas risinājums, jo tas jau ir Add4Video tehnoloģiju kopā.
+- Better Auth 1.5+ oficiāli dokumentē tiešu Cloudflare D1 atbalstu.
+- Add4AI identitāte un sesijas paliek atsevišķas no Add4Video līdz nākotnes Add4 Identity/SSO līgumam.
+- Izveidots docs/auth-and-tenancy.md ar MVP autentifikācijas, tenant/membership, drošības testu un ieviešanas prasībām.
+- Better Auth versija, e-pasta piegādātājs un konkrētais D1 migrācijas process vēl nav fiksēti; pirms ieviešanas tie jāpārbauda prototipā.
+
+### Git
+- Izveidots feature zars feat/auth-tenant-foundation.
+- Šajā posmā nav veikta Cloudflare remote resursu izveide, DNS izmaiņa vai deployment.

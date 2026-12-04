@@ -73,3 +73,11 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - Produkta kods, Worker, D1/R2, DNS un deploy vēl nav izveidoti.
 - Pirmā prioritāte ir lokāls, testējams MVP karkass un droša testeru piekļuve.
 - Nekādu production Cloudflare resursu vai DNS izmaiņu bez atsevišķa apstiprinājuma.
+
+## 7. Pirmās arhitektūras piezīmes
+
+- [x] Definēts stateless Worker + frontend + D1 sākuma modelis.
+- [x] Definēts tenant-scope obligātais princips un cross-tenant testu prasība.
+- [x] Dokumentēts atšķīrums starp dedicated D1 un dedicated VM.
+- [ ] Pirms per-customer D1 produkcijas: izvēlēties pārbaudītu dynamic/binding/shard piekļuves modeli un automātisko provisioning.
+- [ ] Pirms Dedicated Compute plāna: izstrādāt Container/VM izolācijas, lifecycle, izmaksu un abuse-control modeli.

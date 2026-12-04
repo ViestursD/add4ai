@@ -51,3 +51,18 @@
 
 ### Nākamais precīzais solis
 Izveidot Mac mini primāro checkout `ViestursD/add4ai`, tad lokāli uzbūvēt minimālo Worker + frontend + testu karkasu. Paralēli Add4AI jāreģistrē `dev.bisam.lv` kā jauns projekts, izvēloties esošo e-pasta uzaicināšanas funkcionalitāti un pārbaudot, ka kolēģiem tiek dotas tikai Add4AI testa tiesības.
+
+## 2026-12-04 — Minimālā Add4AI Worker un publiskās lapas karkass
+
+### Izveidotie lokālie faili
+- `.gitignore`, `package.json`, `package-lock.json`, `wrangler.jsonc`.
+- `src/index.js`: Worker health endpoint, fail-closed placeholder API maršruts un statisko ASSETS nodošana.
+- `web/index.html`, `web/styles.css`: publiskās Add4AI sākumlapas pirmais vizuālais karkass.
+- `test/worker.test.mjs`: health, API placeholder un neconfigurētu assets uzvedības testi.
+- `docs/architecture.md`: D1/tenant/compute sākotnējā arhitektūras robeža.
+
+### Pārbaudes
+- `npm test`: 3/3 PASS.
+- `npm run typecheck`: sākotnēji FAIL, jo scripts atsaucās uz vēl neizveidotu `web/app.js`; jālabo uz esošajiem failiem vai jāpievieno App JS.
+- Worker dry-run vēl nav veikts.
+- Vēl nav D1/R2 bindingu, autentifikācijas, AI provider izsaukumu, DNS vai deploy.

@@ -17,7 +17,18 @@ Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 - [x] Lokālie testi, typecheck un Wrangler dry-run izpildīti sekmīgi.
 - [x] GitHub Actions CI pārbaude izpildīta sekmīgi.
 
-## 2. Autentifikācija un tenant pamats — pašreizējā prioritāte
+## 2. Publiskā mājaslapa un Add4 zīmola prezentācija
+
+- [x] Noteikts, ka publiskajai mājaslapai jākomunicē vairāku gadu praktiskā izstrādes, integrēšanas un testēšanas pieredze.
+- [x] Noteikts, ka Add4Video, Add4Live un Add4Mail jāparāda lapas augšdaļā.
+- [x] Iekļauta Add4Mail un e-pasta AI darbplūsmu iespēja produktu plānā.
+- [ ] Izstrādāt Add4AI mājaslapas struktūru un galveno vēstījumu.
+- [ ] Izveidot modernu, responsīvu dizainu ar reāliem produkta UI priekšskatījumiem.
+- [ ] Sagatavot LV/EN saturu.
+- [ ] Skaidri nodalīt jau pieejamās funkcijas no plānotajām.
+- [ ] Pievienot Add4Video, Add4Live un Add4Mail produktu saites.
+
+## 3. Autentifikācija un tenant pamats — pašreizējā prioritāte
 
 - [x] Izvērtēts Better Auth kā Add4AI autentifikācijas sākuma risinājums.
 - [x] Dokumentēts autentifikācijas un tenant modelis (docs/auth-and-tenancy.md).
@@ -29,7 +40,7 @@ Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 - [ ] Ieviest servera puses membership/role autorizāciju.
 - [ ] Pievienot cross-tenant read/write/delete negatīvos testus.
 
-## 3. Pirmā dzīvo produkta versija (MVP)
+## 4. Pirmā dzīvo produkta versija (MVP)
 
 - [ ] Publiskā Add4AI sākumlapa ar reģistrācijas/pieteikšanās plūsmu.
 - [ ] Organizācijas/Workspace izveide.
@@ -41,7 +52,7 @@ Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 - [ ] Pamata patēriņa uzskaite un rate limits.
 - [ ] Organizācijas pārvaldība un dzēšanas/eksporta pamats.
 
-## 4. dev.bisam.lv testētāju plūsma
+## 5. dev.bisam.lv testētāju plūsma
 
 - [ ] Reģistrēt Add4AI kā atsevišķu projektu esošajā BISAM Dev projektu reģistrā.
 - [ ] Pievienot GitHub repo ViestursD/add4ai un atbilstošu branch.
@@ -50,7 +61,7 @@ Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 - [ ] Nodrošināt kolēģiem tikai Add4AI testētāja piekļuvi.
 - [ ] Pārbaudīt piekļuves atsaukšanu un auditu.
 
-## 5. Tenants un datu izolācija
+## 6. Tenants un datu izolācija
 
 - [x] Definēts shared D1 un obligāts server-side tenant scope kā MVP sākuma modelis.
 - [x] Dokumentēta dedicated D1 un dedicated compute atšķirība.
@@ -60,15 +71,19 @@ Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 - [ ] Pievienot R2 failu tenant-scope, kad failu glabāšana būs MVP prasība.
 - [ ] Projektēt dedicated compute tikai pēc izmaksu un prasību izvērtējuma.
 
-## 6. Add4 ekosistēma
+## 7. Add4 ekosistēma
 
 - [ ] Auditēt Add4Video autentifikācijas un Better Auth līgumu.
 - [ ] Pārbaudīt Add4Live un Add4Mail identitātes/billing risinājumus.
+- [ ] Noskaidrot, vai Add4Mail ir drošs API domēnu un pastkastīšu izveidei/pārvaldībai.
+- [ ] Izvērtēt Add4Mail integrāciju: AI e-pasta asistents, ienākošo vēstuļu apstrāde un izejošo paziņojumu sūtīšana.
+- [ ] Atsevišķi izvērtēt Cloudflare Email Service transakciju e-pastiem un ienākošo vēstuļu maršrutēšanai.
+- [ ] Neizmantot Hetzner/Cloudflare master API atslēgas tieši no AI aģenta; izveidot ierobežotu Add4Mail API starpslāni.
 - [ ] Definēt kopīga Add4 Identity/SSO līgumu.
 - [ ] Definēt kopīgu produktu abonementu/entitlement API.
 - [ ] Saglabāt Add4AI AI provider usage atsevišķu uzskaiti.
 
-## 7. Pēc MVP
+## 8. Pēc MVP
 
 - [ ] Pievienot vairākus AI providerus.
 - [ ] Pievienot aģentu konfigurāciju un aģentu būvētāju.
@@ -88,7 +103,7 @@ Statuss: [ ] nav sākts · [~] procesā · [x] pabeigts
 - Nav izveidoti Cloudflare remote resursi, DNS ieraksti vai production deployment.
 - Nākamais darbs: Better Auth + lokālais D1 prototips, pēc tam tenant/membership autorizācija.
 
-## 8. Arhitektūras lēmumi
+## 9. Arhitektūras lēmumi
 
 - [x] Stateless Worker + frontend + D1 sākuma modelis.
 - [x] Tenant scope iegūst no autentificētas sesijas un membership.

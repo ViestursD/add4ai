@@ -8,9 +8,34 @@ Add4AI is a standalone SaaS product in the Add4 family. A customer creates their
 
 **Positioning:** Build your own AI platform.
 
+**Brand promise:** We have spent years building, integrating and testing practical digital products and AI-enabled workflows. We have used these tools ourselves, refined them through real work, and are now making the experience available to other businesses. The message should communicate experience and readiness without claiming an unsupported exact number of years, customer count or performance metric.
+
+**Public website direction:** The website is not just a technical product page. It must create confidence, explain the business value quickly and invite the visitor to start. Lead with the Add4AI platform proposition, show the Add4 product family immediately near the top, then explain the practical use cases, proof of experience, product capabilities and a clear call to action.
+
 Add4AI should not begin as an attempt to deliver every idea at once. The first release should prove that customers can create an account, connect a model, chat safely with it, and keep their own data isolated.
 
-## 2. First live MVP
+## 2. Public website and brand experience
+
+### Goal
+Create a modern, polished AI product website that speaks to business owners and teams, not only developers. It should make clear that Add4AI is based on products and workflows that have been built, used and tested over several years and are now being offered to other organizations.
+
+### Proposed homepage narrative
+1. **Hero:** a clear outcome-led headline, e.g. "Your own AI platform. Built on experience, ready for your business." Supporting copy: "We have spent years building, integrating and testing digital tools. Now we bring that experience together in Add4AI — a platform where your team can create its own AI workspace, connect data and build useful AI assistants."
+2. **Add4 family at the top:** visible product navigation/cards for Add4Video, Add4Live and Add4Mail, with a short explanation of each and a link to its product site. Add4AI remains the main focus of this page.
+3. **What you can build:** AI assistants, internal knowledge helpers, document workflows, customer support helpers, email workflows and integrations — label future capabilities clearly until they are actually available.
+4. **Why Add4AI:** practical experience, tested workflows, control over data, integrations and the ability to grow from a simple workspace to a tailored AI platform.
+5. **How it works:** create a workspace → connect a model/provider → add instructions and knowledge → invite the team → improve gradually.
+6. **Trust and transparency:** explain data isolation, model-provider choice, usage visibility and what is currently available. Do not publish unverified security/compliance certifications or customer logos.
+7. **CTA:** "Create your AI workspace" / "Talk to us about your use case".
+
+### Website design requirements
+- Modern, distinctive SaaS design with clear typography, confident but restrained motion and real product UI previews.
+- Responsive desktop/mobile layout, accessibility and fast loading.
+- Latvian and English content structure from the beginning.
+- Avoid generic AI stock imagery and unsupported claims. Prefer actual Add4 product screenshots and concise diagrams once available.
+- Separate current MVP functionality from roadmap concepts; no feature should look live if it is not implemented.
+
+## 3. First live MVP
 
 ### Required
 1. Public product page with clear value proposition and sign-up/login.
@@ -34,9 +59,9 @@ Add4AI should not begin as an attempt to deliver every idea at once. The first r
 - Team billing portal, invoices, reseller model and BYO payment provider.
 - Dedicated customer VMs or containers.
 
-## 3. Add4 family integration
+## 4. Add4 family integration
 
-Add4AI belongs to the Add4 family with Add4Video, Add4Live and Add4Mail.
+Add4AI belongs to the Add4 family with Add4Video, Add4Live and Add4Mail. Present the family near the top of the Add4AI website, not hidden in the footer.
 
 Initial MVP:
 - Cross-link Add4 products in navigation/footer.
@@ -48,7 +73,20 @@ Initial MVP:
 
 A shared visual brand is not the same as shared authentication. Implement SSO only after issuer, audience, session revocation, account linking and tenant membership are clearly specified.
 
-## 4. Environments and source control
+### Add4Mail and email capabilities inside Add4AI
+Potential offer:
+- Let an AI assistant draft, classify, summarize and respond to email with explicit user approval and audit trail.
+- Connect an organization's existing mailbox using supported protocols/providers.
+- Offer transactional email for Add4AI account verification, alerts and workflow notifications.
+- Later, provide Add4Mail-managed mailbox/domain setup through a narrow Add4Mail provisioning API, if the existing Add4Mail service supports safe mailbox lifecycle management.
+
+Infrastructure distinction:
+- Cloudflare Email Service currently supports transactional outbound sending and inbound routing to Workers or verified destinations; it is not by itself a complete hosted mailbox product with user inboxes, IMAP and mailbox administration.
+- Hetzner Cloud API can provision compute infrastructure and Hetzner DNS API can manage DNS records. The public API documentation reviewed does not establish a general mailbox-provisioning API for Hetzner hosted email.
+- Therefore, do not expose Hetzner or Cloudflare master API tokens to AI agents. Add4AI should call a narrowly scoped Add4Mail service API with tenant-scoped permissions, approval for consequential actions, audit logging, quotas and idempotent provisioning.
+- Treat email hosting, transactional sending and AI email workflows as three separate capabilities with separate service limits and pricing.
+
+## 5. Environments and source control
 
 | Layer | Responsibility |
 |---|---|
@@ -64,7 +102,7 @@ A shared visual brand is not the same as shared authentication. Implement SSO on
 
 No production DNS, Worker, D1, R2 or secrets are provisioned by this plan.
 
-## 5. Tenant database and compute provisioning
+## 6. Tenant database and compute provisioning
 
 ### Principle
 
@@ -122,7 +160,7 @@ If the product later needs customer-controlled database engines (e.g. PostgreSQL
 
 Provisioning must be retryable, observable and safe under duplicate webhook/job delivery.
 
-## 6. Core entities (initial logical model)
+## 7. Core entities (initial logical model)
 
 - `tenants`: organization/customer account, plan, lifecycle status.
 - `users`: Add4AI identity records (or external identity subject once SSO is introduced).
@@ -137,7 +175,7 @@ Provisioning must be retryable, observable and safe under duplicate webhook/job 
 
 The first schema should be smaller where possible. Do not create tables for future modules until required.
 
-## 7. API and runtime boundaries
+## 8. API and runtime boundaries
 
 - Version API paths under `/api/v1`.
 - Keep Worker stateless; durable state lives in managed data services.
@@ -147,7 +185,7 @@ The first schema should be smaller where possible. Do not create tables for futu
 - Never expose provider credentials or internal resource IDs to the browser.
 - Tool/MCP actions are out of MVP; later require per-connection scopes, approval and audit logs.
 
-## 8. Testing and release gates
+## 9. Testing and release gates
 
 - Unit tests for auth, tenant resolution, model adapter and usage accounting.
 - Integration tests using local D1/R2 or explicit mocks only.
@@ -159,23 +197,27 @@ The first schema should be smaller where possible. Do not create tables for futu
 - Separate tester environment; never use production data for internal testing.
 - Production deploy only from a reviewed commit and explicit approval.
 
-## 9. Delivery sequence
+## 10. Delivery sequence
 
 1. Repository bootstrap and local Mac mini development.
-2. Minimal Worker + frontend shell + health endpoint + tests.
-3. Add4AI test environment and internal testers through the existing Dev project workflow.
-4. Tenant/user/member foundation.
-5. One provider and chat with BYOK.
-6. Usage limits and admin controls.
-7. Small invited tester group, feedback and stability.
-8. First paid plan using the simplest safe billing path.
-9. Dedicated D1 provisioning for paid tier if cost/limits validate the business case.
-10. Additional providers, agents, integrations, RAG and enterprise deployment.
+2. Modern Add4AI public website and product-family positioning.
+3. Minimal Worker + frontend shell + health endpoint + tests.
+4. Add4AI test environment and internal testers through the existing Dev project workflow.
+5. Tenant/user/member foundation.
+6. One provider and chat with BYOK.
+7. Usage limits and admin controls.
+8. Small invited tester group, feedback and stability.
+9. First paid plan using the simplest safe billing path.
+10. Dedicated D1 provisioning for paid tier if cost/limits validate the business case.
+11. Additional providers, agents, email workflows, integrations, RAG and enterprise deployment.
 
-## 10. Decision log
+## 11. Decision log
 
 - 2026-12-04: Add4AI is a standalone Add4 product, repo `ViestursD/add4ai`.
 - 2026-12-04: Mac mini is the primary Git development machine; GitHub is remote backup/collaboration; Cloudflare is hosting/runtime.
 - 2026-12-04: `dev.bisam.lv` is the internal project/tester entry point, not the Add4AI production account portal.
 - 2026-12-04: MVP-first delivery; avoid building the complete platform before first live usage.
 - 2026-12-04: Per-tenant data isolation is mandatory. Dedicated D1 is a possible paid tier; a dedicated VM per customer is not an MVP default and requires separate justification.
+
+- 2026-12-04: Public website is a first-class product deliverable: experience-led messaging, modern SaaS design, and Add4Video/Add4Live/Add4Mail visible near the top.
+- 2026-12-04: Add4Mail integration is a potential differentiator, but mailbox hosting, transactional email and AI email workflows are separate capabilities. Integrate through a scoped Add4Mail API, not direct infrastructure master credentials.

@@ -85,3 +85,14 @@ Izveidot Mac mini primāro checkout `ViestursD/add4ai`, tad lokāli uzbūvēt mi
 ### Git
 - Izveidots feature zars feat/auth-tenant-foundation.
 - Šajā posmā nav veikta Cloudflare remote resursu izveide, DNS izmaiņa vai deployment.
+
+
+## 2026-12-04 — Add4AI publiskā mājaslapa, Add4 produktu saime un e-pasta iespējas
+
+- `plans.md` papildināts ar modernu, uz uzņēmuma klientiem orientētu mājaslapu kā pirmās kārtas piegādes darbu.
+- Galvenais vēstījums: vairāku gadu praktiskā pieredze digitālu produktu izstrādē, integrēšanā un testēšanā; tagad šo pieredzi piedāvājam citiem uzņēmumiem. Netiek izdomāts precīzs gadu skaits vai nepierādīti rezultāti.
+- Noteikts, ka Add4Video, Add4Live un Add4Mail redzami mājaslapas augšdaļā.
+- Pievienota ideja par Add4Mail kā AI e-pasta darbplūsmu integrāciju: vēstuļu apkopošana, klasifikācija, melnraksti un apstiprināta nosūtīšana.
+- Dokumentēta infrastruktūras robeža: Cloudflare Email Service atbalsta transakciju sūtīšanu un ienākošo vēstuļu maršrutēšanu, bet nav pilns hosted mailbox risinājums. Hetzner publiskā Cloud API dokumentācija apliecina infrastruktūras un DNS pārvaldību, nevis universālu pastkastīšu provisionēšanas API.
+- Noteikts, ka AI aģenti nedrīkst saņemt tiešas infrastruktūras master API atslēgas; nepieciešams šauri ierobežots Add4Mail API.
+- `UZDEVUMI.md` papildināts ar mājaslapas un Add4Mail integrācijas uzdevumiem.

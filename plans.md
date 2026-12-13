@@ -147,6 +147,15 @@ The first schema should be smaller where possible. Do not create tables for futu
 - Never expose provider credentials or internal resource IDs to the browser.
 - Tool/MCP actions are out of MVP; later require per-connection scopes, approval and audit logs.
 
+### Model reasoning controls
+
+- API jāparedz atsevišķs, validēts domāšanas intensitātes parametrs `reasoning.effort`, ko attiecīgais OpenAI adapteris nodod OpenAI Responses API pieprasījumam.
+- Parametru nedrīkst aizstāt ar brīvi padodamu klienta OpenAI payload. Serveris validē vērtību pret konkrētā izvēlētā modeļa dokumentācijā atbalstītajiem līmeņiem; neatbalstītas vērtības tiek noraidītas ar skaidru API kļūdu.
+- Parametrs jāvar konfigurēt katram pieprasījumam, ievērojot tenant plāna/lietotāja atļaujas un servera politiku. Ja tas nav norādīts, izmanto serverī konfigurētu noklusējuma līmeni.
+- Modelis un domāšanas līmenis ir atsevišķi iestatījumi: modeļa identifikatoru pārvalda provider adaptera allowlist/politika, bet `reasoning.effort` nosaka tikai spriešanas intensitāti. Ne visi modeļi atbalsta vienādus līmeņus; vērtības nedrīkst pieņemt kā universālas.
+- Saglabāt pieprasījuma metadatos faktiski izmantoto modeli un `reasoning.effort`, kā arī pieejamos tokenu/izmaksu lietojuma rādītājus; neglabāt API atslēgas vai nevajadzīgu sensitīvu prompt saturu.
+- Pievienot testus noklusējuma vērtībai, katra atbalstītā līmeņa nodošanai, neatbalstītai vērtībai, nepareizam datu tipam un modeļiem ar atšķirīgu `reasoning.effort` atbalstu.
+
 ## 8. Testing and release gates
 
 - Unit tests for auth, tenant resolution, model adapter and usage accounting.

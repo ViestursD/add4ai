@@ -1,6 +1,6 @@
 # Add4AI — uzdevumi
 
-Pēdējais atjauninājums: 2026-12-04
+Pēdējais atjauninājums: 2026-12-17
 
 Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 
@@ -15,7 +15,23 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - [ ] Izveidot minimālu frontend un Worker health endpoint.
 - [ ] Pievienot CI testus GitHub.
 
-## 2. Pirmā dzīvo produkta versija (MVP)
+## 2. Cloudflare platformas un instalācijas avota izvēle
+
+- [x] Precizēts, ka Add4AI platforma un tās centrālais vadības punkts tiek hostēts Cloudflare infrastruktūrā.
+- [x] Precizēts, ka GitHub nav obligāts Add4AI hostings vai instalācijas avots.
+- [ ] Izveidot kopīgu `SourceProvider` adaptera līgumu.
+- [ ] Jaunas instalācijas/projekta izveidē pievienot avota izvēles soli.
+- [ ] Ieviest GitHub avota adapteri ar repository un branch/tag/commit izvēli.
+- [ ] Sagatavot paplašināmu adapteru arhitektūru GitLab un Bitbucket.
+- [ ] Pievienot tiešu projekta arhīva augšupielādi.
+- [ ] Pievienot iespēju izvēlēties iepriekš Cloudflare R2 saglabātu projekta snapshot.
+- [ ] Pievienot autorizētu lokālā/Docker Node projekta snapshot iesniegšanu bez patvaļīgas host failu sistēmas piekļuves.
+- [ ] Saglabāt katru importu kā nemaināmu snapshot ar avota identitāti, izvēlēto ref un failu manifestu.
+- [ ] Nodrošināt, ka avota maiņa nepārraksta iepriekšējo snapshot un neizvieto projektu automātiski.
+- [ ] Nodrošināt atsevišķu, skaidri apstiprināmu deploy darbību; neizmantot GitHub Actions automātisko deploy plūsmu.
+- [ ] Sinhronizēt Add4AI plānus, uzdevumus, instalācijas un snapshot metadatus ar centrālo D1/R2 reģistru.
+
+## 3. Pirmā dzīvo produkta versija (MVP)
 
 - [ ] Publiskā Add4AI produkta sākumlapa un pieteikšanās.
 - [ ] Lietotāja reģistrācija, e-pasta verifikācija un sesija.
@@ -28,7 +44,7 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - [ ] Minimāla patēriņa uzskaite un rate limits.
 - [ ] Konta/organizācijas dzēšanas un datu eksporta pamats.
 
-## 3. dev.bisam.lv testētāju plūsma
+## 4. dev.bisam.lv testētāju plūsma
 
 - [ ] Reģistrēt Add4AI kā atsevišķu projektu esošajā BISAM Dev projektu reģistrā.
 - [ ] Pievienot GitHub repo `ViestursD/add4ai` un atbilstošu branch.
@@ -37,7 +53,7 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - [ ] Nodrošināt kolēģiem tikai Add4AI testētāja piekļuvi; bez GitHub/Codex/Secrets un citu BISAM projektu pārvaldības tiesībām.
 - [ ] Pārbaudīt testētāju piekļuves atsaukšanu un auditu.
 
-## 4. Tenants un datu izolācija
+## 5. Tenants un datu izolācija
 
 - [ ] Izveidot minimālo tenant/org datu modeli.
 - [ ] Servera pusē atrisināt tenant no autentificētas sesijas/membership, nevis uzticēties klienta tenant ID.
@@ -48,7 +64,7 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - [ ] Pievienot R2 failu tenant-scope un dzēšanas/retention politiku.
 - [ ] Tikai pēc izmaksu un prasību izvērtējuma projektēt dedicated compute/VM tier.
 
-## 5. Add4 ekosistēma
+## 6. Add4 ekosistēma
 
 - [ ] Auditēt Add4Video autentifikācijas un Better Auth JWT/JWKS līgumu.
 - [ ] Pārbaudīt Add4Live un Add4Mail identitātes/billing risinājumus.
@@ -56,7 +72,7 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - [ ] Definēt kopīgu produktu abonementu/entitlement API.
 - [ ] Saglabāt Add4AI AI provider usage atsevišķu uzskaiti.
 
-## 6. Pēc MVP
+## 7. Pēc MVP
 
 - [ ] Pievienot Anthropic un Google modeļus.
 - [ ] Pievienot vairākus aģentus un aģentu konfigurāciju.
@@ -74,7 +90,7 @@ Statuss: `[ ]` nav sākts · `[~]` procesā · `[x]` pabeigts
 - Pirmā prioritāte ir lokāls, testējams MVP karkass un droša testeru piekļuve.
 - Nekādu production Cloudflare resursu vai DNS izmaiņu bez atsevišķa apstiprinājuma.
 
-## 7. Pirmās arhitektūras piezīmes
+## 8. Pirmās arhitektūras piezīmes
 
 - [x] Definēts stateless Worker + frontend + D1 sākuma modelis.
 - [x] Definēts tenant-scope obligātais princips un cross-tenant testu prasība.

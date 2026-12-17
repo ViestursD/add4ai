@@ -66,3 +66,21 @@ Izveidot Mac mini primāro checkout `ViestursD/add4ai`, tad lokāli uzbūvēt mi
 - `npm run typecheck`: sākotnēji FAIL, jo scripts atsaucās uz vēl neizveidotu `web/app.js`; jālabo uz esošajiem failiem vai jāpievieno App JS.
 - Worker dry-run vēl nav veikts.
 - Vēl nav D1/R2 bindingu, autentifikācijas, AI provider izsaukumu, DNS vai deploy.
+
+
+## 2026-12-17 — Cloudflare-first platforma un instalācijas pirmkoda avota izvēle
+
+### Precizētais lēmums
+- Add4AI platforma, tās hosted Control Plane, API/runtime un centrālā operacionālā datu glabātuve atrodas Cloudflare infrastruktūrā (Workers + D1 + R2).
+- Mac un Mac mini ir izstrādes vai lokāla projekta avoti/klienti, nevis Add4AI platformas hostings vai centrālais vadības punkts.
+- GitHub ir izvēles pirmkoda avots un versiju kontroles integrācija, nevis obligāta Add4AI instalācijas prasība.
+- Veidojot jaunu instalāciju vai projektu, lietotājam ir jāvar izvēlēties pirmkoda avotu: GitHub, nākotnē GitLab/Bitbucket, tiešu arhīva augšupielādi, iepriekš R2 saglabātu snapshot vai autorizētu lokāla/Docker Node snapshot iesniegšanu.
+- Avota izvēle tiek realizēta caur paplašināmu `SourceProvider` adapteru līgumu. Katrs imports tiek fiksēts kā atsevišķs nemaināms snapshot ar avota identitāti, ref un failu manifestu.
+- GitHub Actions un automātiska GitHub→Cloudflare deploy plūsma netiek izmantota. Avota importēšana/salīdzināšana un izvietošana ir atsevišķas darbības; deploy prasa skaidru apstiprinājumu.
+- Add4AI plānu, uzdevumu, instalāciju, snapshot un audita operacionālie ieraksti jāglabā centrālajā D1/R2 reģistrā; GitHub dokumentācija ir versēta inženierijas kopija, nevis dzīvais operacionālais reģistrs.
+
+### Dokumentācijas izmaiņas
+- Atjaunināts `plans.md` ar Cloudflare-first izvietojuma principu un sadaļām par avota izvēli un centrālo reģistru.
+- Atjaunināts `UZDEVUMI.md` ar konkrētiem avotu adapteru, snapshot un instalācijas plūsmas uzdevumiem.
+- Atjaunināts `AGENTS.md`, lai turpmāk nepieļautu Mac mini/GitHub sajaukšanu ar Add4AI platformas hostingu.
+- Šīs izmaiņas ir dokumentācijas lēmumi; tās nenozīmē, ka avotu adapteri, instalācijas UI vai centrālā D1/R2 sinhronizācija jau ir ieviesta.

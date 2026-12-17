@@ -1,6 +1,6 @@
 # Add4AI — product and architecture plan
 
-Last updated: 2026-12-04
+Last updated: 2026-12-17
 
 ## 1. Product direction
 
@@ -122,6 +122,137 @@ If the product later needs customer-controlled database engines (e.g. PostgreSQL
 
 Provisioning must be retryable, observable and safe under duplicate webhook/job delivery.
 
+## 5.1 Customer-controlled project data placement
+
+### Account and project model
+
+A customer signs in to one Add4AI account and can create any number of projects within the limits of the selected plan. The customer does not need a separate Add4AI account for each project.
+
+The control plane always keeps a central account/tenant registry. It stores identity, organizations, memberships, project metadata, permissions, subscriptions, resource assignments, usage, provisioning jobs and audit records. It does not have to store every project's application data.
+
+The customer can select the data placement policy at account level and override it for each project:
+
+1. **Shared account database** — multiple projects use the same tenant database, with every project-owned record scoped by both `tenant_id` and `project_id`. This is the economical default for small projects.
+2. **Dedicated project database** — a project receives its own database and schema/migration lifecycle. Other projects cannot query it through normal application paths.
+3. **Customer-managed database** — the customer connects a database in their own infrastructure or cloud account. Add4AI stores only the connection reference and encrypted credentials/secret reference, never exposes credentials to the browser, and uses the configured DatabaseAdapter.
+4. **Hybrid account** — a customer may use a shared database for some projects and dedicated/customer-managed databases for others.
+
+The same placement choice applies independently to object storage:
+
+- Shared storage namespace with generated tenant/project-scoped prefixes.
+- Dedicated bucket or storage account where supported and justified.
+- Customer-managed S3-compatible storage, Cloudflare R2, Bunny Storage or another supported provider.
+
+The account-level central registry maps each tenant and project to its database adapter, storage adapter, provider/resource identifiers, region, environment, schema version, plan, lifecycle status and provisioning state. Resource identifiers and credentials must remain server-side.
+
+### User experience
+
+During account setup, offer a simple default:
+- **Managed by Add4AI** — Add4AI operates the database and storage; usage is measured and billed by Add4AI.
+- **Use my own infrastructure** — customer supplies/connects their supported database and storage; provider bills the customer directly.
+- **Choose per project** — enable a mixed setup and select placement when creating or editing each project.
+
+For each project, show the selected provider, region, isolation level, estimated monthly cost, actual usage and who receives the infrastructure invoice. Changing placement later must use a controlled migration workflow: provision destination, copy and verify data, perform reversible cutover, then retire source only after explicit confirmation and retention checks.
+
+### Provisioning from a fresh installation
+
+The same architecture must support both a customer using the hosted Add4AI web account and a customer installing Add4AI on their own computer/server.
+
+The installer/onboarding flow should:
+1. Create or authenticate the customer's Add4AI account.
+2. Create an installation identity and register a Docker Node using a short-lived, single-use enrollment code.
+3. Let the customer choose hosted Cloud + local Docker Node or fully self-hosted deployment.
+4. Create the account and initial project registry records.
+5. Provision shared or dedicated project DB/storage according to the account/project choices and plan.
+6. Apply versioned migrations, validate permissions and storage access, and run tenant/project isolation checks.
+7. Mark each project ready only after provisioning and health checks pass.
+
+A single Add4AI account can have multiple installations and multiple projects. Installation/station names and node names are display labels; immutable IDs identify the actual account, installation, node, tenant and project.
+
+## 5.2 Infrastructure provider costs and Add4AI billing model
+
+### Billing principle
+
+Separate the Add4AI software/platform fee from the underlying infrastructure cost.
+
+**Customer uses their own infrastructure**
+- The customer pays Cloudflare, Bunny.net, their cloud provider or hosting provider directly.
+- Add4AI charges its platform subscription/license and any separately priced Add4AI features/support.
+- Add4AI does not add a markup to infrastructure invoices it does not pay.
+- The customer is responsible for provider account limits, payment method and provider-side availability.
+
+**Customer uses Add4AI-managed infrastructure**
+- Add4AI pays the infrastructure provider.
+- Add4AI bills the customer for the selected Add4AI plan plus metered infrastructure usage and a clearly disclosed management/service component.
+- Meter storage, database reads/writes, requests, bandwidth/egress, compute/runtime, backups and other billable resources separately where provider metrics allow.
+- Include plan quotas/allowances, alerts, spending limits and optional hard limits to prevent unexpected bills.
+- Show estimated cost before enabling a resource and actual usage in the account billing view.
+- Do not advertise unlimited storage, traffic or execution unless the underlying plan truly supports it.
+
+**Mixed model**
+A customer may use their own database but Add4AI-managed object storage, or the reverse. Billing must be calculated independently for each resource and provider.
+
+### Public provider price references (USD, checked 2026-12-17)
+
+These are provider list prices, not Add4AI retail prices. They are cost inputs for estimates and must be refreshed from official pricing pages before launch and periodically thereafter.
+
+| Provider/service | Published unit price | Billing notes |
+|---|---:|---|
+| Cloudflare D1 — paid plan | First 25 billion rows read/month included, then $0.001 per million rows | First 50 million rows written/month included, then $1.00 per million; first 5 GB storage included, then $0.75/GB-month. Paid plan includes 100,000 databases; additional DBs $0.10/month each. |
+| Cloudflare R2 Standard | $0.015/GB-month at the current rate | First 10 GB-month, 1M Class A and 10M Class B operations/month included; then $4.50/million Class A and $0.36/million Class B. Internet egress is free. |
+| Cloudflare R2 Standard — new subscriptions from 2027-01-01 | $0.0185/GB-month | Announced rate change; existing pay-as-you-go accounts move to this rate from 2027-03-15. Other listed operation rates and free egress remain unchanged. |
+| Bunny Storage Standard HDD | $0.01/GB per region for up to two regions; +$0.005/GB for each additional region | $1 monthly minimum; traffic from Storage to Bunny CDN and API egress are free; CDN delivery is billed separately. |
+| Bunny Storage Edge SSD | $0.02/GB per region | $1 monthly minimum; CDN delivery is billed separately. |
+| Bunny CDN Standard network — Europe/North America | $0.01/GB delivered | Other regions have different rates; use the actual delivery geography in estimates. |
+| Bunny CDN Standard network — South America | $0.045/GB delivered | Region-specific rate. |
+| Bunny CDN Standard network — Asia/Oceania | $0.03/GB delivered | Region-specific rate. |
+| Bunny CDN Standard network — Middle East/Africa | $0.06/GB delivered | Region-specific rate. |
+
+Official price references:
+- Cloudflare D1: https://developers.cloudflare.com/d1/platform/pricing/
+- Cloudflare R2: https://developers.cloudflare.com/r2/pricing/
+- Cloudflare R2 2027 price change: https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/
+- Bunny Storage: https://bunny.net/pricing/storage/
+- Bunny CDN: https://bunny.net/pricing/cdn/
+
+Prices above exclude taxes, currency conversion, provider plan fees where applicable, Worker/compute charges, backups or services not explicitly listed, AI model/provider charges, and Add4AI's own platform/service fee. Actual costs depend on query patterns, row counts, object sizes, replication regions, request volume, delivery geography and retention. The billing engine must calculate from measured usage and current provider tariffs rather than treating these examples as fixed customer prices.
+
+### Add4AI price calculation
+
+For Add4AI-managed infrastructure, the invoice model should be:
+
+`Add4AI plan fee + measured provider cost + disclosed management/service fee + optional paid features`
+
+For customer-managed infrastructure:
+
+`Add4AI plan fee + optional paid Add4AI features/support`
+
+The customer pays the infrastructure provider directly. Do not charge the same infrastructure consumption twice.
+
+Before setting public plan prices, model representative usage profiles (small, medium and high-volume), include provider free allowances only where contractually applicable, calculate margin and define fair-use limits. The exact Add4AI subscription prices and management margin remain a separate commercial decision; do not invent them from provider list prices.
+
+## 5.3 Database and storage adapter requirements
+
+- Implement a stable `DatabaseAdapter` contract and provider implementations independently of business logic.
+- Implement a stable `StorageAdapter` contract and provider implementations independently of business logic.
+- Initial hosted options: Cloudflare D1 and R2; evaluate Bunny Storage for object/file workloads and CDN delivery.
+- Customer-managed options should include PostgreSQL and S3-compatible storage, with Cloudflare R2 and Bunny Storage supported where credentials and API compatibility permit.
+- Keep provider-specific resource IDs, endpoint URLs, regions and secret references in the server-side resource registry.
+- Enforce tenant and project authorization before adapter calls; an adapter is not an authorization boundary.
+- Provide migrations, health checks, quota/usage collection, backups/export and deletion verification for each supported provider.
+- Avoid assuming that a D1 database can be dynamically bound by arbitrary ID at runtime; validate current Cloudflare platform constraints and use a bounded binding strategy or supported access pattern.
+
+## 5.4 Installer and Docker Node
+
+The installer is a provisioning client, not a second independent product database. It registers an installation and node with the Add4AI control plane, then receives only the configuration and scoped credentials required for that installation and its authorized projects.
+
+Initial installation targets:
+- Linux server (Ubuntu/Debian) as the first supported Docker Node target.
+- macOS and Windows support can follow after the Linux installation and upgrade path is stable.
+- Full self-hosted installation is a separate deployment profile that installs the control plane and required services in customer infrastructure.
+
+The Docker Node should include a node agent, job runner, isolated project workspaces, health/heartbeat reporting, resource limits and secure artifact exchange. Project runtimes must be isolated from one another and must not inherit unrestricted access to the host or other projects' secrets/data.
+
 ## 6. Core entities (initial logical model)
 
 - `tenants`: organization/customer account, plan, lifecycle status.
@@ -173,13 +304,18 @@ The first schema should be smaller where possible. Do not create tables for futu
 1. Repository bootstrap and local Mac mini development.
 2. Minimal Worker + frontend shell + health endpoint + tests.
 3. Add4AI test environment and internal testers through the existing Dev project workflow.
-4. Tenant/user/member foundation.
-5. One provider and chat with BYOK.
-6. Usage limits and admin controls.
-7. Small invited tester group, feedback and stability.
-8. First paid plan using the simplest safe billing path.
-9. Dedicated D1 provisioning for paid tier if cost/limits validate the business case.
-10. Additional providers, agents, integrations, RAG and enterprise deployment.
+4. Tenant/user/member foundation and central account/project resource registry.
+5. DatabaseAdapter and StorageAdapter contracts with Cloudflare D1/R2 implementations.
+6. Shared account DB with strict tenant_id + project_id isolation.
+7. Project-level placement selection: shared DB, dedicated DB or customer-managed DB; independent storage selection.
+8. Idempotent provisioning jobs, migrations, health checks and reversible data-placement migration.
+9. One provider and chat with BYOK.
+10. Usage metering, provider-cost calculation, spending limits and admin controls.
+11. Installer and Linux Docker Node enrollment; then project-scoped job execution.
+12. Small invited tester group, feedback and stability.
+13. First paid plans distinguishing customer-managed infrastructure from Add4AI-managed infrastructure.
+14. Dedicated D1 provisioning and Bunny/S3-compatible storage options where cost/limits validate the business case.
+15. Additional providers, agents, integrations, RAG and full self-hosted deployment.
 
 ## 10. Decision log
 
@@ -188,3 +324,8 @@ The first schema should be smaller where possible. Do not create tables for futu
 - 2026-12-04: `dev.bisam.lv` is the internal project/tester entry point, not the Add4AI production account portal.
 - 2026-12-04: MVP-first delivery; avoid building the complete platform before first live usage.
 - 2026-12-04: Per-tenant data isolation is mandatory. Dedicated D1 is a possible paid tier; a dedicated VM per customer is not an MVP default and requires separate justification.
+
+
+- 2026-12-17: One Add4AI account can contain multiple projects; customers choose shared account DB, dedicated DB per project, or customer-managed DB at account level with per-project overrides. Storage placement is selected independently.
+- 2026-12-17: Add4AI pricing must distinguish customer-managed infrastructure (customer pays provider directly) from Add4AI-managed infrastructure (plan fee plus metered provider cost and disclosed service fee). No public Add4AI price or markup is fixed by this decision.
+- 2026-12-17: Installer/Docker Node enrollment and full self-hosted deployment are included in the architecture; Linux is the first planned Node target.

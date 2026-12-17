@@ -54,17 +54,23 @@ A shared visual brand is not the same as shared authentication. Implement SSO on
 
 | Layer | Responsibility |
 |---|---|
-| Mac mini | Primary Git checkout, development, tests and local state |
-| GitHub `ViestursD/add4ai` | Remote backup, collaboration and CI |
-| Cloudflare Workers | Stateless app/API runtime |
-| Cloudflare D1 | Managed relational data |
-| Cloudflare R2 | Customer file/object storage |
+| Cloudflare | Add4AI hosted platform, control plane, application/API runtime and managed infrastructure |
+| Cloudflare Workers | Stateless application/API runtime and provisioning/control-plane endpoints |
+| Cloudflare D1 | Central account, installation, project, provider-connection metadata, plans/tasks, resource registry, audit and usage records; project databases according to placement policy |
+| Cloudflare R2 | Central platform artifacts, project files, backups/exports and customer object storage according to placement policy |
+| GitHub and other source providers | Optional external source-code providers selected per installation/project; not required for Add4AI to run |
+| Mac mini / Mac | Optional development clients and source locations; not Add4AI hosting/control plane |
+| Docker Node | Optional execution node registered with the Cloudflare control plane |
+| `dev.bisam.lv` | Internal project workflow and tester entry point |
+| `add4ai.com` | Public product identity |
+| `app.add4ai.com` | Customer application (future DNS/route) |
+| `api.add4ai.com` | Public API (may initially share app Worker) |
 | `dev.bisam.lv` | Internal project workflow and tester entry point |
 | `add4ai.com` | Public product identity |
 | `app.add4ai.com` | Customer application (future DNS/route) |
 | `api.add4ai.com` | Public API (may initially share app Worker) |
 
-No production DNS, Worker, D1, R2 or secrets are provisioned by this plan.
+Cloudflare is the default and canonical hosting/platform environment for the Add4AI service itself. GitHub is not a mandatory hosting dependency: it is one optional source provider for importing, tracking or synchronizing a customer's project code. No production DNS, Worker, D1, R2 or secrets are provisioned by this plan.
 
 ## 5. Tenant database and compute provisioning
 
@@ -255,6 +261,34 @@ Initial installation targets:
 
 The Docker Node should include a node agent, job runner, isolated project workspaces, health/heartbeat reporting, resource limits and secure artifact exchange. Project runtimes must be isolated from one another and must not inherit unrestricted access to the host or other projects' secrets/data.
 
+
+## 5.5 Installation source selection and source-provider adapters
+
+Creating a new Add4AI installation or project must include an explicit source-selection step. The customer chooses where the initial project code/configuration comes from; the choice is per installation/project and must not be hard-coded to GitHub.
+
+Initial source categories to support through a common `SourceProvider` adapter contract:
+1. **GitHub** — connect an account/repository and select a branch, tag or commit.
+2. **Other Git providers** — architecture must allow additional adapters such as GitLab and Bitbucket; enable each provider only after its authentication, permissions and API behavior are implemented and tested.
+3. **Direct upload / archive** — upload a project bundle from the user's computer or another authorized client.
+4. **Existing Add4AI/Cloudflare project storage** — select a previously imported project snapshot or source archive already stored in the customer's authorized Cloudflare R2 namespace.
+5. **Local or Docker Node source** — allow a registered, authorized installation/node to provide a project directory or snapshot through a scoped upload/job flow; do not expose arbitrary host filesystem paths to the control plane.
+
+The installation flow records provider type, provider connection reference, repository/project identity, selected ref (branch/tag/commit where relevant), immutable source snapshot ID, import time and content manifest. Credentials/tokens are stored encrypted or as secret references server-side and are never returned to the browser or written into project manifests/logs.
+
+Important boundaries:
+- Add4AI's platform/control plane, account registry, project registry and managed services remain hosted on Cloudflare regardless of which source provider the customer selects.
+- GitHub (or another Git provider) is an optional code source/version-control integration, not the Add4AI hosting provider and not a requirement for installation.
+- Do not depend on GitHub Actions or provider-specific automatic CI/CD. The earlier GitHub + Cloudflare automatic deployment approach was abandoned due to platform limits. Source import/version inspection and deployment are separate operations.
+- The customer may select a source when creating an installation and later attach/change the source through an explicit, audited operation. Changing source must create a new snapshot; it must not overwrite the previous snapshot or silently replace a running installation.
+- Before deployment, show the selected source/ref/snapshot and require an explicit deployment action. Keep production deployment behind the existing approval gate.
+- The source-provider adapter must support future providers without changing core installation/provisioning business logic.
+
+## 5.6 Cloudflare-first platform and central project records
+
+The hosted Add4AI control plane is Cloudflare-first: Workers provide the service/API, D1 stores canonical platform records, and R2 stores files, immutable source snapshots and artifacts. Docker Nodes are execution agents registered to the Cloudflare control plane; they are not a second control plane or independent source of truth.
+
+Product plans, task records, installation definitions, source selections, provisioning jobs, snapshot metadata and audit history must be addressable through the central platform registry in D1, with large/binary artifacts and exportable snapshots in R2. GitHub documentation remains a versioned engineering mirror/source for code and human-readable docs; it does not replace the live central D1/R2 project registry. ChatGPT and Add4AI web UI must use the same authorized central APIs and records.
+
 ## 6. Core entities (initial logical model)
 
 - `tenants`: organization/customer account, plan, lifecycle status.
@@ -360,3 +394,7 @@ The first schema should be smaller where possible. Do not create tables for futu
 - 2026-12-17: DB placement is selectable per account with per-project overrides: shared account DB, dedicated project DB, customer-managed DB or a hybrid mix. Storage placement is an independent choice.
 - 2026-12-17: Infrastructure billing is resource-specific. If the customer owns the provider account, they pay the provider directly and Add4AI charges only its platform/features; if Add4AI owns the infrastructure, it charges measured provider cost plus a disclosed service component.
 - 2026-12-17: The next development action is a read-only audit of the actual Add4AI repository and staging configuration before any implementation or infrastructure changes.
+- 2026-12-17: Add4AI itself is a Cloudflare-hosted platform/control plane (Workers + central D1 + R2). Mac/Mac mini are optional development/source clients, not the platform host.
+- 2026-12-17: New installation/project creation must let the customer select a source provider. GitHub is optional; the SourceProvider adapter architecture must allow GitLab, Bitbucket, direct archive upload, existing Cloudflare R2 snapshots and authorized local/Docker Node source ingestion.
+- 2026-12-17: GitHub Actions / automatic GitHub-to-Cloudflare deployment is not part of the design. Importing/inspecting source and explicitly deploying are separate workflows.
+- 2026-12-17: Central D1/R2 project registry is the live source for platform plans/tasks, installations, source selections, snapshots and audit records; GitHub stores versioned code and documentation, not the live operational registry.

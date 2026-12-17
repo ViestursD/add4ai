@@ -32,7 +32,9 @@ Add4AI should not begin as an attempt to deliver every idea at once. The first r
 - Advanced RAG/embeddings/vector search.
 - White-label/custom domains.
 - Team billing portal, invoices, reseller model and BYO payment provider.
-- Dedicated customer VMs or containers.
+- Full self-hosted Control Plane deployment.
+
+The Docker Node execution plane is an architectural capability planned alongside the hosted SaaS. Its first supported target is Linux; broad arbitrary-code execution and customer-specific compute products remain outside the initial chat MVP until isolation, resource limits and cost controls are validated.
 
 ## 3. Add4 family integration
 
@@ -87,16 +89,17 @@ Start with:
 - R2 object keys use generated tenant-scoped prefixes; clients never choose arbitrary object keys.
 - Automated cross-tenant access tests.
 
-**Tier B — Paid standard**
-- Automatic per-customer dedicated D1 database where supported and operationally justified.
-- Provision database through an idempotent provisioning job, not a synchronous sign-up request.
-- Maintain a central control-plane registry mapping tenant → database binding/resource identifier, region, schema version, plan, lifecycle and status.
-- Apply versioned migrations to new databases before marking tenant ready.
+**Tier B — Paid standard / customer-selected placement**
+- The customer chooses shared account DB or dedicated project DB; dedicated DB is not silently provisioned for every paid customer.
+- A project may instead use a supported customer-managed DB.
+- Provisioning runs through an idempotent background job, not a synchronous sign-up request.
+- Maintain a central control-plane registry mapping tenant/project → database binding/resource identifier, region, schema version, plan, lifecycle and status.
+- Apply versioned migrations to new databases before marking a project ready.
 - Use a bounded Worker binding strategy or a reviewed dynamic database access pattern; do not assume arbitrary D1 database IDs can be dynamically bound without checking current platform constraints.
-- Separate tenant R2 prefixes or buckets based on current bucket limits and isolation requirements.
+- Storage placement is selected independently from DB placement.
 
-**Tier C — Enterprise dedicated**
-- Dedicated database and storage namespace.
+**Tier C — Enterprise / customer-managed**
+- Dedicated database and storage namespace, or customer-managed database/storage.
 - Optional dedicated runtime/compute only where a customer's security, performance or contractual requirement justifies it.
 - Customer-specific keys, network policies, backups, retention and monitoring.
 - Dedicated VM/container is a separately priced service, not an automatic consequence of creating a D1 database.
@@ -112,11 +115,11 @@ If the product later needs customer-controlled database engines (e.g. PostgreSQL
 1. Signup creates a pending tenant record in the control plane.
 2. Validate email and plan eligibility.
 3. Create resource-provisioning job with idempotency key.
-4. Allocate database/storage according to the plan.
+4. Allocate database/storage according to the plan and the customer's account/project selection.
 5. Apply schema migrations and baseline configuration.
-6. Verify health and tenant-isolation invariants.
-7. Mark tenant active and issue access.
-8. On upgrade, provision new resources and migrate data with a reversible cutover.
+6. Verify health and tenant/project-isolation invariants.
+7. Mark tenant/project active and issue access.
+8. On placement change, provision destination and migrate data with a reversible cutover.
 9. On cancellation, enter retention/suspension policy; do not immediately destroy customer data.
 10. On deletion, perform auditable resource/data deletion and verify storage cleanup.
 
@@ -138,7 +141,6 @@ The customer can select the data placement policy at account level and override 
 4. **Hybrid account** — a customer may use a shared database for some projects and dedicated/customer-managed databases for others.
 
 The same placement choice applies independently to object storage:
-
 - Shared storage namespace with generated tenant/project-scoped prefixes.
 - Dedicated bucket or storage account where supported and justified.
 - Customer-managed S3-compatible storage, Cloudflare R2, Bunny Storage or another supported provider.
@@ -282,7 +284,7 @@ The first schema should be smaller where possible. Do not create tables for futu
 
 - API jāparedz atsevišķs, validēts domāšanas intensitātes parametrs `reasoning.effort`, ko attiecīgais OpenAI adapteris nodod OpenAI Responses API pieprasījumam.
 - Parametru nedrīkst aizstāt ar brīvi padodamu klienta OpenAI payload. Serveris validē vērtību pret konkrētā izvēlētā modeļa dokumentācijā atbalstītajiem līmeņiem; neatbalstītas vērtības tiek noraidītas ar skaidru API kļūdu.
-- Parametrs jāvar konfigurēt katram pieprasījumam, ievērojot tenant plāna/lietotāja atļaujas un servera politiku. Ja tas nav norādīts, izmanto serverī konfigurētu noklusējuma līmeni.
+- Parametru jāvar konfigurēt katram pieprasījumam, ievērojot tenant plāna/lietotāja atļaujas un servera politiku. Ja tas nav norādīts, izmanto serverī konfigurētu noklusējuma līmeni.
 - Modelis un domāšanas līmenis ir atsevišķi iestatījumi: modeļa identifikatoru pārvalda provider adaptera allowlist/politika, bet `reasoning.effort` nosaka tikai spriešanas intensitāti. Ne visi modeļi atbalsta vienādus līmeņus; vērtības nedrīkst pieņemt kā universālas.
 - Saglabāt pieprasījuma metadatos faktiski izmantoto modeli un `reasoning.effort`, kā arī pieejamos tokenu/izmaksu lietojuma rādītājus; neglabāt API atslēgas vai nevajadzīgu sensitīvu prompt saturu.
 - Pievienot testus noklusējuma vērtībai, katra atbalstītā līmeņa nodošanai, neatbalstītai vērtībai, nepareizam datu tipam un modeļiem ar atšķirīgu `reasoning.effort` atbalstu.
@@ -324,8 +326,37 @@ The first schema should be smaller where possible. Do not create tables for futu
 - 2026-12-04: `dev.bisam.lv` is the internal project/tester entry point, not the Add4AI production account portal.
 - 2026-12-04: MVP-first delivery; avoid building the complete platform before first live usage.
 - 2026-12-04: Per-tenant data isolation is mandatory. Dedicated D1 is a possible paid tier; a dedicated VM per customer is not an MVP default and requires separate justification.
-
-
 - 2026-12-17: One Add4AI account can contain multiple projects; customers choose shared account DB, dedicated DB per project, or customer-managed DB at account level with per-project overrides. Storage placement is selected independently.
 - 2026-12-17: Add4AI pricing must distinguish customer-managed infrastructure (customer pays provider directly) from Add4AI-managed infrastructure (plan fee plus metered provider cost and disclosed service fee). No public Add4AI price or markup is fixed by this decision.
 - 2026-12-17: Installer/Docker Node enrollment and full self-hosted deployment are included in the architecture; Linux is the first planned Node target.
+
+## 11. Current implementation status and next work
+
+### Confirmed completed
+- The Add4AI product repository and initial plan are present.
+- The architecture decision for a hosted SaaS Control Plane with Docker execution Nodes has been recorded in the project register.
+- The customer-selectable account/project DB and independent storage placement model has been recorded.
+- Provider-cost versus Add4AI platform-fee separation has been documented; public Add4AI retail prices remain undecided.
+- The central BISAM project register contains the Add4AI decision and planned task records. These are project-management records, not proof that the corresponding product features are implemented.
+
+### Not yet verified as implemented
+- Current Add4AI Worker routes, application schema, authentication and UI.
+- DatabaseAdapter and StorageAdapter code/contracts.
+- Per-project placement registry and provisioning workflow.
+- Docker Node agent, enrollment, isolation and job lifecycle.
+- Usage metering and billing calculations.
+
+### Next execution steps (read-only audit first)
+1. Inspect the current Add4AI repository tree and identify the actual Worker entry point, frontend, migrations, tests and deployment configuration.
+2. Inspect the Add4AI staging Worker and staging D1 bindings/configuration without changing them.
+3. Map existing code and schema against the MVP and the approved Control Plane / Execution Plane architecture.
+4. Identify reusable BISAM Dev Runner components, documenting gaps and avoiding a parallel runner implementation.
+5. Produce a file-by-file implementation plan with dependency order and test gates.
+6. Only then implement the smallest local vertical slice; no remote D1/R2 writes, Worker deploy, DNS changes or Docker service changes without separate explicit approval.
+
+## 12. Decision log — 2026-12-17
+
+- 2026-12-17: Add4AI architecture is a hosted SaaS Control Plane with Docker-based Execution Nodes; the first release must preserve the option to move project DB and storage to customer-managed infrastructure through adapters.
+- 2026-12-17: DB placement is selectable per account with per-project overrides: shared account DB, dedicated project DB, customer-managed DB or a hybrid mix. Storage placement is an independent choice.
+- 2026-12-17: Infrastructure billing is resource-specific. If the customer owns the provider account, they pay the provider directly and Add4AI charges only its platform/features; if Add4AI owns the infrastructure, it charges measured provider cost plus a disclosed service component.
+- 2026-12-17: The next development action is a read-only audit of the actual Add4AI repository and staging configuration before any implementation or infrastructure changes.
